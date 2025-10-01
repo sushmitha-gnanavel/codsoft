@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatBot</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+    #container {
+      margin: 0 auto;
+      width: 500px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background-color: #d1c4c4;
+      border-radius: 45px;
+    }
+    #box1 {
+      width: 400px;
+      background-color: rgb(52, 205, 78);
+      text-align: center;
+      margin-bottom: 20px;
+      border-radius: 15px;
+      padding: 10px;
+    }
+    #output {
+      width: 400px;
+      max-height: 300px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+    }
+    .message {
+      background-color: #fff;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 10px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 300px;
+      height: 30px;
+      border-radius: 20px;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="box1">
+      <h1>ChatBot</h1>
+    </div>
+    <div id="output"></div>
+    <div id="box2">
+      <form id="form" onsubmit="event.preventDefault(); sendToPython();">
+        <input type="text" id="ui" name="ui" placeholder="Ask me anything..." autocomplete="off" />
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("ui").addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault(); 
+        sendToPython();
+      }
+    });
+
+    function sendToPython() {
+      const inputField = document.getElementById("ui");
+      const input = inputField.value.trim();
+      if (!input) return;
+
+      fetch("/process", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_input: input })
+      })
+      .then(response => response.json())
+      .then(data => {
+        const outputDiv = document.getElementById("output");
+
+        const userMsg = document.createElement("div");
+        userMsg.className = "message";
+        userMsg.textContent = "You: " + input;
+        outputDiv.appendChild(userMsg);
+
+        const botMsg = document.createElement("div");
+        botMsg.className = "message";
+        botMsg.textContent = "Bot: " + data.result;
+        outputDiv.appendChild(botMsg);
+
+        outputDiv.scrollTop = outputDiv.scrollHeight;
+        inputField.value = "";
+      });
+    }
+  </script>
+</body>
+</html>
